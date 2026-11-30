@@ -107,6 +107,8 @@ sbt run
 
 ## Commit and PR Format
 
+Follow the [review workflow](README.md#reviewing-changes) for new-file license checks and focused commits.
+
 - When drafting a pull request, you may use the [optional title examples](README.md#pull-request-titles).
 
 - Use this body format for non-trivial commits.
