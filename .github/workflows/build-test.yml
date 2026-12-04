@@ -109,5 +109,12 @@ jobs:
         run: minikube start --container-runtime=docker && cd pekko-sample-cluster-kubernetes-java && ./scripts/test.sh
 
       # Build and test the documentation
+      # pekko-sbt-paradox 2.0.0 requires JDK 17 or later
+      - name: Setup Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+
       - name: Test docs gen
         run: cd docs-gen && sbt paradox
