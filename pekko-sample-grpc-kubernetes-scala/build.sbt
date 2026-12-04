@@ -1,9 +1,10 @@
 name := "pekko-grpc-kubernetes"
-scalaVersion := "3.3.7"
+ThisBuild / scalaVersion := "3.3.9"
 
-lazy val pekkoVersion = "1.5.0"
-lazy val pekkoManagementVersion = "1.2.1"
-lazy val pekkoHttpVersion = "1.3.0"
+ThisBuild / evictionErrorLevel := Level.Info
+lazy val pekkoVersion = "2.0.0"
+lazy val pekkoManagementVersion = "2.0.0"
+lazy val pekkoHttpVersion = "2.0.1"
 
 lazy val root = (project in file("."))
   .aggregate(httpToGrpc, grpcService)
@@ -23,7 +24,7 @@ lazy val httpToGrpc = (project in file("http-to-grpc"))
       "org.apache.pekko" %% "pekko-http" % pekkoHttpVersion,
       "org.apache.pekko" %% "pekko-http-spray-json" % pekkoHttpVersion,
       "org.apache.pekko" %% "pekko-discovery-kubernetes-api" % pekkoManagementVersion,
-      "ch.qos.logback" % "logback-classic" % "1.3.15"),
+      "ch.qos.logback" % "logback-classic" % "1.6.8"),
     dockerExposedPorts := Seq(8080),
     dockerBaseImage := "eclipse-temurin:21",
   )
@@ -42,4 +43,4 @@ lazy val grpcService = (project in file("grpc-service"))
       "org.apache.pekko" %% "pekko-stream" % pekkoVersion,
       "org.apache.pekko" %% "pekko-discovery" % pekkoVersion,
       "org.apache.pekko" %% "pekko-http" % pekkoHttpVersion,
-      "ch.qos.logback" % "logback-classic" % "1.3.15"))
+      "ch.qos.logback" % "logback-classic" % "1.6.8"))
