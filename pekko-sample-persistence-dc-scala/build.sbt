@@ -10,7 +10,7 @@ val cassandraPluginVersion = "1.1.0"
 val pekkoHttpVersion = "2.0.1"
 val pekkoClusterManagementVersion = "2.0.0"
 
-val logbackVersion = "1.3.15"
+val logbackVersion = "1.6.8"
 
 libraryDependencies ++= Seq(
   "org.apache.pekko" %% "pekko-cluster-sharding-typed" % pekkoVersion,

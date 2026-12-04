@@ -7,7 +7,7 @@ val pekkoHttpVersion = "2.0.1"
 ThisBuild / evictionErrorLevel := Level.Info
 val pekkoVersion = "2.0.0"
 val pekkoManagementVersion = "2.0.0"
-val logbackVersion = "1.3.15"
+val logbackVersion = "1.6.8"
 
 // make version compatible with docker for publishing
 ThisBuild / dynverSeparator := "-"

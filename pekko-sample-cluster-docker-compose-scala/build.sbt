@@ -11,7 +11,7 @@ scalacOptions ++= Seq(
   "-encoding", "UTF-8")
 
 val pekkoVersion = "2.0.0"
-val logbackVersion = "1.3.15"
+val logbackVersion = "1.6.8"
 
 /* dependencies */
 libraryDependencies ++= Seq(

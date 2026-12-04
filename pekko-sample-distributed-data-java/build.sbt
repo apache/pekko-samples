@@ -1,7 +1,7 @@
 import com.typesafe.sbt.MultiJvmPlugin.multiJvmSettings
 
 val pekkoVersion = "2.0.0"
-val logbackVersion = "1.3.15"
+val logbackVersion = "1.6.8"
 
 val `pekko-sample-distributed-data-java` = project
   .in(file("."))
