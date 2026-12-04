@@ -1,9 +1,9 @@
 ThisBuild / evictionErrorLevel := Level.Info
 val pekkoVersion = "2.0.0"
-val pekkoHttpVersion = "2.0.0"
+val pekkoHttpVersion = "2.0.1"
 
-val pekkoConnectorsKafkaVersion = "2.0.0-M1"
-val pekkoManagementVersion = "2.0.0-M1"
+val pekkoConnectorsKafkaVersion = "2.0.0"
+val pekkoManagementVersion = "2.0.0"
 val EmbeddedKafkaVersion = "2.4.1.1"
 val logbackVersion = "1.3.15"
 val slf4jVersion = "2.0.17"

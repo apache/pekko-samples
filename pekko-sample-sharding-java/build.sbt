@@ -1,6 +1,6 @@
 ThisBuild / evictionErrorLevel := Level.Info
 val pekkoVersion = "2.0.0"
-val pekkoHttpVersion = "2.0.0"
+val pekkoHttpVersion = "2.0.1"
 val logbackVersion = "1.3.15"
 
 lazy val buildSettings = Seq(
