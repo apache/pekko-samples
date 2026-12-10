@@ -1,10 +1,7 @@
 package sample.persistence.res;
 
-import java.io.File;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.Set;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
 import org.apache.pekko.actor.typed.ActorSystem;
@@ -14,8 +11,9 @@ import org.apache.pekko.cluster.sharding.typed.ReplicatedSharding;
 import org.apache.pekko.cluster.sharding.typed.ReplicatedShardingExtension;
 import org.apache.pekko.cluster.typed.Cluster;
 import org.apache.pekko.management.javadsl.PekkoManagement;
-import org.apache.pekko.persistence.cassandra.testkit.CassandraLauncher;
 import org.apache.pekko.persistence.typed.ReplicaId;
+import org.testcontainers.cassandra.CassandraContainer;
+import org.testcontainers.utility.DockerImageName;
 import com.typesafe.config.Config;
 import com.typesafe.config.ConfigFactory;
 import sample.persistence.res.counter.ThumbsUpCounter;
@@ -24,7 +22,7 @@ import sample.persistence.res.counter.ThumbsUpHttp;
 public class MainApp {
 
   public static Set<ReplicaId> ALL_REPLICAS =
-          Collections.unmodifiableSet(new HashSet<>(Arrays.asList(new ReplicaId("eu-west"), new ReplicaId("eu-central"))));
+          Set.of(new ReplicaId("eu-west"), new ReplicaId("eu-central"));
 
   public static void main(String[] args) {
     if (args.length == 0) {
@@ -81,12 +79,14 @@ public class MainApp {
    * in a real application a pre-existing Cassandra cluster should be used.
    */
   private static void startCassandraDatabase() {
-    File databaseDirectory = new File("target/cassandra-db");
-    CassandraLauncher.start(
-      databaseDirectory,
-      CassandraLauncher.DefaultTestConfigResource(),
-      false,
-      9042);
+    final CassandraContainer container = new CassandraContainer(
+      DockerImageName.parse("cassandra:5.0.5"));
+    // bind to the fixed port 9042 so that the sample nodes can connect with the default driver settings
+    container.setPortBindings(List.of("9042:9042"));
+    container.start();
+
+    // shut the cassandra instance down when the JVM stops
+    Runtime.getRuntime().addShutdownHook(new Thread(() -> container.stop()));
   }
 
 }

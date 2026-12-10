@@ -1,15 +1,16 @@
 organization := "org.apache.pekko"
 name := "pekko-sample-replicated-event-sourcing-scala"
 
-scalaVersion := "3.3.7"
+scalaVersion := "3.3.9"
 
-val pekkoVersion = "1.5.0"
+ThisBuild / evictionErrorLevel := Level.Info
+val pekkoVersion = "2.0.0"
 val cassandraPluginVersion = "1.1.0"
 
-val pekkoHttpVersion = "1.3.0"
-val pekkoClusterManagementVersion = "1.2.1"
+val pekkoHttpVersion = "2.0.1"
+val pekkoClusterManagementVersion = "2.0.0"
 
-val logbackVersion = "1.3.15"
+val logbackVersion = "1.6.8"
 
 libraryDependencies ++= Seq(
   "org.apache.pekko" %% "pekko-cluster-sharding-typed" % pekkoVersion,
@@ -20,15 +21,10 @@ libraryDependencies ++= Seq(
   "org.apache.pekko" %% "pekko-management" % pekkoClusterManagementVersion,
   "org.apache.pekko" %% "pekko-management-cluster-http" % pekkoClusterManagementVersion,
   "org.apache.pekko" %% "pekko-persistence-cassandra" % cassandraPluginVersion,
-  "org.apache.pekko" %% "pekko-persistence-cassandra-launcher" % cassandraPluginVersion,
+  "org.testcontainers" % "testcontainers-cassandra" % "2.0.5",
   "ch.qos.logback" % "logback-classic" % logbackVersion,
   "org.apache.pekko" %% "pekko-persistence-testkit" % pekkoVersion % Test,
   "org.scalatest" %% "scalatest" % "3.2.19" % Test)
-
-// transitive dependency of akka 2.5x that is brought in by addons but evicted
-dependencyOverrides += "org.apache.pekko" %% "pekko-protobuf" % pekkoVersion
-dependencyOverrides += "org.apache.pekko" %% "pekko-cluster-tools" % pekkoVersion
-dependencyOverrides += "org.apache.pekko" %% "pekko-coordination" % pekkoVersion
 
 licenses := Seq(("CC0", url("http://creativecommons.org/publicdomain/zero/1.0")))
 

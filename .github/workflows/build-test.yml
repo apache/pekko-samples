@@ -17,22 +17,22 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # we don't know what commit the last tag was it's safer to get entire repo so previousStableVersion resolves
           fetch-depth: 0
 
-      - name: Setup Java 11
-        uses: actions/setup-java@ad2b38190b15e4d6bdf0c97fb4fca8412226d287 # v5.3.0
+      - name: Setup Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 11
+          java-version: 17
 
       - name: Install sbt
-        uses: sbt/setup-sbt@af116cce31c00823d3903ce687f9cda3a4f19f1b # v1.2.1
+        uses: sbt/setup-sbt@20cf087132cf939c160f0e53f87ba33634003e3e # v1.5.16
 
       - name: Cache Coursier cache
-        uses: coursier/cache-action@95e5b1029b6b86e7bac033ee44a0697d8a527d2d # 8.1.1
+        uses: coursier/cache-action@ee0650f98295f27a505e4bfd284c9bfaa913a465 # 9.0.1
 
       - name: Test pekko-sample-cluster-java
         run: cd pekko-sample-cluster-java && sbt multi-jvm:test
@@ -90,11 +90,11 @@ jobs:
 
       # Tests below require Minikube  
       - name: Start minikube
-        uses: manusa/actions-setup-minikube@b65276017fdec6f1e6498129fb740e34e260dc55 # v2.18.0
+        uses: manusa/actions-setup-minikube@001b9f30165b2a875b835ec5183ced75b94bc269 # v2.19.0
         with:
           driver: docker
-          minikube version: 'v1.34.0'
-          kubernetes version: 'v1.31.1'
+          minikube version: 'v1.39.0'
+          kubernetes version: 'v1.37.0'
 
       - name: Enable ingress
         run: minikube addons enable ingress
@@ -106,7 +106,7 @@ jobs:
         run: cd pekko-sample-cluster-kubernetes-scala && ./scripts/test.sh
 
       - name: Test pekko-sample-cluster-kubernetes-java
-        run: minikube start && cd pekko-sample-cluster-kubernetes-java && ./scripts/test.sh
+        run: minikube start --container-runtime=docker && cd pekko-sample-cluster-kubernetes-java && ./scripts/test.sh
 
       # Build and test the documentation
       - name: Test docs gen
