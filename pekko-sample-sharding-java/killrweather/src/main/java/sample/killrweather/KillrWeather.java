@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Main entry point for the application. See the README.md for starting each node with sbt or maven
@@ -21,7 +20,7 @@ public class KillrWeather {
         ConfigFactory.load().getStringList("pekko.cluster.seed-nodes").stream()
             .map(AddressFromURIString::parse)
             .map(addr -> (Integer) addr.port().get()) // Missing Java getter for port
-            .collect(Collectors.toList());
+            .toList();
 
     // Either use a single port provided by the user
     // Or start each listed seed nodes port plus one node on a random port in this single JVM if the
@@ -32,7 +31,7 @@ public class KillrWeather {
     List<Integer> ports =
         Arrays.stream(args)
             .findFirst()
-            .map(str -> Collections.singletonList(Integer.parseInt(str)))
+            .map(str -> List.of(Integer.parseInt(str)))
             .orElseGet(
                 () -> {
                   List<Integer> portsAndZero = new ArrayList<>(seedNodePorts);

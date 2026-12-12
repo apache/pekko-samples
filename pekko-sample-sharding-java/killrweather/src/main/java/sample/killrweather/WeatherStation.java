@@ -15,7 +15,6 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * A sharded `WeatherStation` has a set of recorded datapoints For each weather station common
@@ -188,7 +187,7 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
           values.stream()
               .filter(d -> d.dataType == record.data.dataType)
               .map(d -> d.value)
-              .collect(Collectors.toList());
+              .toList();
       double averageForSameType = average(dataForSameType);
       getContext()
           .getLog()
@@ -206,39 +205,32 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
   }
 
   private Behavior<Command> onQuery(Query query) {
-    List<Data> dataForType =
-        values.stream().filter(d -> d.dataType == query.dataType).collect(Collectors.toList());
+    List<Data> dataForType = values.stream().filter(d -> d.dataType == query.dataType).toList();
     final List<TimeWindow> queryResult;
     if (dataForType.isEmpty()) {
-      queryResult = Collections.emptyList();
+      queryResult = List.of();
     } else {
-      switch (query.func) {
-        case Average:
-          long start = dataForType.stream().findFirst().map(d -> d.eventTime).orElse(0L);
-          long end = dataForType.isEmpty() ? 0 : dataForType.get(dataForType.size() - 1).eventTime;
-          List<Double> valuesForType =
-              dataForType.stream().map(d -> d.value).collect(Collectors.toList());
-          queryResult =
-              Collections.singletonList(new TimeWindow(start, end, average(valuesForType)));
-          break;
-        case HighLow:
-          Data min = dataForType.stream().reduce((a, b) -> a.value < b.value ? a : b).get();
-          Data max = dataForType.stream().reduce((a, b) -> a.value > b.value ? a : b).get();
-          queryResult =
-              Arrays.asList(
+      queryResult =
+          switch (query.func) {
+            case Average -> {
+              long start = dataForType.get(0).eventTime;
+              long end = dataForType.get(dataForType.size() - 1).eventTime;
+              List<Double> valuesForType = dataForType.stream().map(d -> d.value).toList();
+              yield List.of(new TimeWindow(start, end, average(valuesForType)));
+            }
+            case HighLow -> {
+              Data min = dataForType.stream().reduce((a, b) -> a.value < b.value ? a : b).get();
+              Data max = dataForType.stream().reduce((a, b) -> a.value > b.value ? a : b).get();
+              yield List.of(
                   new TimeWindow(min.eventTime, max.eventTime, min.value),
                   new TimeWindow(min.eventTime, max.eventTime, max.value));
-          break;
-        case Current:
-          // we know it is not empty from up above
-          Data current = dataForType.get(dataForType.size() - 1);
-          queryResult =
-              Collections.singletonList(
-                  new TimeWindow(current.eventTime, current.eventTime, current.value));
-          break;
-        default:
-          throw new IllegalArgumentException("Unknown operation " + query.func);
-      }
+            }
+            case Current -> {
+              // we know it is not empty from up above
+              Data current = dataForType.get(dataForType.size() - 1);
+              yield List.of(new TimeWindow(current.eventTime, current.eventTime, current.value));
+            }
+          };
     }
     query.replyTo.tell(
         new QueryResult(wsid, query.dataType, query.func, dataForType.size(), queryResult));
