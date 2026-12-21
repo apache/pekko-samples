@@ -6,9 +6,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * In another terminal start the `Fog` (see Fog computing https://en.wikipedia.org/wiki/Fog_computing).
- * Starts the fog network, simulating devices and stations.
- * In the wild, each station would run its own system and be location-aware.
+ * In another terminal start the `Fog` (see Fog computing
+ * https://en.wikipedia.org/wiki/Fog_computing). Starts the fog network, simulating devices and
+ * stations. In the wild, each station would run its own system and be location-aware.
  */
 public class Fog {
 
