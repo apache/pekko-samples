@@ -28,3 +28,7 @@ dockerBaseImage := "eclipse-temurin:17"
 // Agrona (used by pekko-remote Artery) needs access to jdk.internal.misc.Unsafe
 bashScriptExtraDefines += """addJava "--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED""""
 enablePlugins(JavaAppPackaging)
+
+addCommandAlias(
+  "sortImports",
+  """;scalafixEnable;scalafixAll OrganizeImports""")
