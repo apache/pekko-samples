@@ -4,7 +4,7 @@ name := "pekko-sample-replicated-event-sourcing-scala"
 scalaVersion := "3.3.9"
 
 ThisBuild / evictionErrorLevel := Level.Info
-val pekkoVersion = "2.0.0"
+val pekkoVersion = "2.1.0"
 val cassandraPluginVersion = "1.1.0"
 
 val pekkoHttpVersion = "2.0.1"

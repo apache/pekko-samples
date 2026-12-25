@@ -9,7 +9,7 @@ scalacOptions ++= Seq(
   "-unchecked",
   "-encoding", "UTF-8")
 
-val pekkoVersion = "2.0.0"
+val pekkoVersion = "2.1.0"
 val logbackVersion = "1.6.8"
 
 /* dependencies */

@@ -1,7 +1,7 @@
 import com.typesafe.sbt.MultiJvmPlugin.multiJvmSettings
 
 ThisBuild / evictionErrorLevel := Level.Info
-val pekkoVersion = "2.0.0"
+val pekkoVersion = "2.1.0"
 
 lazy val `pekko-sample-cluster-client-grpc-scala` = project
   .in(file("."))
