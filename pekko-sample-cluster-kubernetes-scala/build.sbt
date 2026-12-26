@@ -5,7 +5,7 @@ name := "pekko-sample-cluster-kubernetes-scala"
 scalaVersion := "3.3.9"
 val pekkoHttpVersion = "2.0.1"
 ThisBuild / evictionErrorLevel := Level.Info
-val pekkoVersion = "2.0.0"
+val pekkoVersion = "2.1.0"
 val pekkoManagementVersion = "2.0.0"
 val logbackVersion = "1.6.8"
 

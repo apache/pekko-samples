@@ -2,7 +2,7 @@ name := "pekko-grpc-kubernetes"
 ThisBuild / scalaVersion := "3.3.9"
 
 ThisBuild / evictionErrorLevel := Level.Info
-lazy val pekkoVersion = "2.0.0"
+lazy val pekkoVersion = "2.1.0"
 lazy val pekkoManagementVersion = "2.0.0"
 lazy val pekkoHttpVersion = "2.0.1"
 

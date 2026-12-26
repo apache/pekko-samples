@@ -5,7 +5,7 @@ version := "1.0"
 scalaVersion := "3.3.9"
 
 ThisBuild / evictionErrorLevel := Level.Info
-val pekkoVersion = "2.0.0"
+val pekkoVersion = "2.1.0"
 val cassandraPluginVersion = "1.1.0"
 val logbackVersion = "1.6.8"
 
