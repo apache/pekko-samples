@@ -38,6 +38,7 @@ If this file conflicts with community conventions, update this file.
 
 ## Formatting Rules
 
+- In files checked by the root Scala formatter, use braces for blocks, `=>` to rename imports, `_` for wildcard imports, and `: _*` for vararg splices, as configured in `.scalafmt.conf`. This style does not change the samples' Scala 3 requirement.
 - Prefer native scalafmt for changed Scala and SBT files when it is available.
 
 ```shell
