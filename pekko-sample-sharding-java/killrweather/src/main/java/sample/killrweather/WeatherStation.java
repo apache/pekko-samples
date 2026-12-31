@@ -17,14 +17,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.*;
 
 /**
- * A sharded `WeatherStation` has a set of recorded datapoints
- * For each weather station common cumulative computations can be run:
- * aggregate, averages, high/low, topK (e.g. the top N highest temperatures).
+ * A sharded `WeatherStation` has a set of recorded datapoints For each weather station common
+ * cumulative computations can be run: aggregate, averages, high/low, topK (e.g. the top N highest
+ * temperatures).
  *
- * Note that since this station is not storing its state anywhere else than in JVM memory, if Apache Pekko Cluster Sharding
- * rebalances it - moves it to another node because of cluster nodes added removed etc - it will lose all its state.
- * For a sharded entity to have state that survives being stopped and started again it needs to be persistent,
- * for example by being an EventSourcedBehavior.
+ * <p>Note that since this station is not storing its state anywhere else than in JVM memory, if
+ * Apache Pekko Cluster Sharding rebalances it - moves it to another node because of cluster nodes
+ * added removed etc - it will lose all its state. For a sharded entity to have state that survives
+ * being stopped and started again it needs to be persistent, for example by being an
+ * EventSourcedBehavior.
  */
 final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
 
@@ -32,12 +33,13 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
   // these could also live elsewhere and the WeatherStation class be completely
   // oblivious to being used in sharding
   public static final EntityTypeKey<Command> TypeKey =
-    EntityTypeKey.create(WeatherStation.Command.class, "WeatherStation");
+      EntityTypeKey.create(WeatherStation.Command.class, "WeatherStation");
 
   public static void initSharding(ActorSystem<?> system) {
-    ClusterSharding.get(system).init(Entity.of(TypeKey, entityContext ->
-      WeatherStation.create(entityContext.getEntityId())
-    ));
+    ClusterSharding.get(system)
+        .init(
+            Entity.of(
+                TypeKey, entityContext -> WeatherStation.create(entityContext.getEntityId())));
   }
 
   // actor commands and responses
@@ -47,14 +49,17 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
     public final Data data;
     public final long processingTimestamp;
     public final ActorRef<DataRecorded> replyTo;
+
     public Record(Data data, long processingTimestamp, ActorRef<DataRecorded> replyTo) {
       this.data = data;
       this.processingTimestamp = processingTimestamp;
       this.replyTo = replyTo;
     }
   }
+
   public static final class DataRecorded implements CborSerializable {
     public final String wsid;
+
     @JsonCreator
     public DataRecorded(String wsid) {
       this.wsid = wsid;
@@ -62,9 +67,7 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
 
     @Override
     public String toString() {
-      return "DataRecorded{" +
-          "wsid='" + wsid + '\'' +
-          '}';
+      return "DataRecorded{" + "wsid='" + wsid + '\'' + '}';
     }
   }
 
@@ -72,20 +75,28 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
     public final DataType dataType;
     public final Function func;
     public final ActorRef<QueryResult> replyTo;
+
     public Query(DataType dataType, Function func, ActorRef<QueryResult> replyTo) {
       this.dataType = dataType;
       this.func = func;
       this.replyTo = replyTo;
     }
   }
+
   public static final class QueryResult implements CborSerializable {
     public final String wsid;
     public final WeatherStation.DataType dataType;
     public final WeatherStation.Function function;
     public final int readings;
     public final List<TimeWindow> value;
+
     @JsonCreator
-    public QueryResult(String wsid, WeatherStation.DataType dataType, WeatherStation.Function function, int readings, List<TimeWindow> value) {
+    public QueryResult(
+        String wsid,
+        WeatherStation.DataType dataType,
+        WeatherStation.Function function,
+        int readings,
+        List<TimeWindow> value) {
       this.wsid = wsid;
       this.dataType = dataType;
       this.function = function;
@@ -93,8 +104,6 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
       this.value = value;
     }
   }
-
-
 
   // small domain model for querying and storing weather data
 
@@ -107,6 +116,7 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
     @JsonProperty("current")
     Current
   }
+
   enum DataType {
     @JsonProperty("temperature")
     Temperature,
@@ -117,14 +127,12 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
   }
 
   public static class Data {
-    /**
-     * unix timestamp when collected
-     */
+    /** unix timestamp when collected */
     public final long eventTime;
+
     public final DataType dataType;
-    /**
-     * Air temperature (degrees Celsius)
-     */
+
+    /** Air temperature (degrees Celsius) */
     public final double value;
 
     @JsonCreator
@@ -139,6 +147,7 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
     public final long start;
     public final long end;
     public final double value;
+
     public TimeWindow(long start, long end, double value) {
       this.start = start;
       this.end = end;
@@ -147,9 +156,7 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
   }
 
   public static Behavior<Command> create(String wsid) {
-    return Behaviors.setup(context ->
-        new WeatherStation(context, wsid)
-    );
+    return Behaviors.setup(context -> new WeatherStation(context, wsid));
   }
 
   private static double average(List<Double> values) {
@@ -176,18 +183,22 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
   private Behavior<Command> onRecord(Record record) {
     values.add(record.data);
     if (getContext().getLog().isDebugEnabled()) {
-      List<Double> dataForSameType = values.stream()
-          .filter(d -> d.dataType == record.data.dataType)
-          .map(d -> d.value)
-          .toList();
+      List<Double> dataForSameType =
+          values.stream()
+              .filter(d -> d.dataType == record.data.dataType)
+              .map(d -> d.value)
+              .toList();
       double averageForSameType = average(dataForSameType);
-      getContext().getLog().debug("{} total readings from station {}, type {}, average {}, diff: processingTime - eventTime: {} ms",
-          values.size(),
-          wsid,
-          record.data.dataType,
-          averageForSameType,
-          record.processingTimestamp - record.data.eventTime
-      );
+      getContext()
+          .getLog()
+          .debug(
+              "{} total readings from station {}, type {}, average {}, diff: processingTime -"
+                  + " eventTime: {} ms",
+              values.size(),
+              wsid,
+              record.data.dataType,
+              averageForSameType,
+              record.processingTimestamp - record.data.eventTime);
     }
     record.replyTo.tell(new DataRecorded(wsid));
     return this;
@@ -199,28 +210,30 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
     if (dataForType.isEmpty()) {
       queryResult = List.of();
     } else {
-      queryResult = switch (query.func) {
-        case Average -> {
-          long start = dataForType.get(0).eventTime;
-          long end = dataForType.get(dataForType.size() - 1).eventTime;
-          List<Double> valuesForType = dataForType.stream().map(d -> d.value).toList();
-          yield List.of(new TimeWindow(start, end, average(valuesForType)));
-        }
-        case HighLow -> {
-          Data min = dataForType.stream().reduce((a, b) -> a.value < b.value ? a : b).get();
-          Data max = dataForType.stream().reduce((a, b) -> a.value > b.value ? a : b).get();
-          yield List.of(
-              new TimeWindow(min.eventTime, max.eventTime, min.value),
-              new TimeWindow(min.eventTime, max.eventTime, max.value));
-        }
-        case Current -> {
-          // we know it is not empty from up above
-          Data current = dataForType.get(dataForType.size() - 1);
-          yield List.of(new TimeWindow(current.eventTime, current.eventTime, current.value));
-        }
-      };
+      queryResult =
+          switch (query.func) {
+            case Average -> {
+              long start = dataForType.get(0).eventTime;
+              long end = dataForType.get(dataForType.size() - 1).eventTime;
+              List<Double> valuesForType = dataForType.stream().map(d -> d.value).toList();
+              yield List.of(new TimeWindow(start, end, average(valuesForType)));
+            }
+            case HighLow -> {
+              Data min = dataForType.stream().reduce((a, b) -> a.value < b.value ? a : b).get();
+              Data max = dataForType.stream().reduce((a, b) -> a.value > b.value ? a : b).get();
+              yield List.of(
+                  new TimeWindow(min.eventTime, max.eventTime, min.value),
+                  new TimeWindow(min.eventTime, max.eventTime, max.value));
+            }
+            case Current -> {
+              // we know it is not empty from up above
+              Data current = dataForType.get(dataForType.size() - 1);
+              yield List.of(new TimeWindow(current.eventTime, current.eventTime, current.value));
+            }
+          };
     }
-    query.replyTo.tell(new QueryResult(wsid, query.dataType, query.func, dataForType.size(), queryResult));
+    query.replyTo.tell(
+        new QueryResult(wsid, query.dataType, query.func, dataForType.size(), queryResult));
     return this;
   }
 
@@ -228,5 +241,4 @@ final class WeatherStation extends AbstractBehavior<WeatherStation.Command> {
     getContext().getLog().info("Stopping, losing all recorded state for station {}", wsid);
     return this;
   }
-
 }
